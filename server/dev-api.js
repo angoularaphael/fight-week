@@ -1,5 +1,5 @@
 // Serveur API local (meme handlers que les fonctions Vercel api/).
-// Sans Supabase configure, la base memoire est utilisee (vente ouverte).
+// Sans Supabase configure, la base memoire est utilisee (billetterie selon GALA_BILLETTERIE_OUVERTE).
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -9,7 +9,6 @@ import '../lib/load-env.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.API_PORT || 5641);
-process.env.GALA_SALES_OPEN = process.env.GALA_SALES_OPEN || '1';
 process.env.PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'http://localhost:5640';
 
 const server = createServer(async (req, res) => {

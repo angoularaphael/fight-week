@@ -1,4 +1,5 @@
 import { DAYS, SITE, VENUE, dayEndIso, dayStartIso, sellableCapacity } from '../../lib/event.js';
+import { salesOpen } from '../../lib/env.js';
 
 export const KNOWS_ABOUT = [
   'gala de boxe',
@@ -85,7 +86,7 @@ export function eventLd(day) {
       price: (t.price_cents / 100).toFixed(2),
       priceCurrency: 'EUR',
       url: `${SITE.url}/billetterie?jour=${day.id}`,
-      availability: 'https://schema.org/InStock',
+      availability: salesOpen() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       validFrom: '2026-11-21T10:00:00+01:00',
     })),
   };

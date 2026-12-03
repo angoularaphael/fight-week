@@ -6,10 +6,13 @@ import { homeGraph } from '../data/seo.js';
 import { GALLERY, HERO_MEDIA, MANIFESTO_IMAGES, ROUND_IMAGES, SCENE_FALLBACK, TRADE_IMAGES, img } from '../data/media.js';
 import { FAQ } from '../data/faq.js';
 import Crash from '../components/Crash.astro';
+import { salesOpen } from '../../lib/env.js';
+
+const ouverte = salesOpen();
 
 const title = 'Gala de boxe Fight and Furious, 11-13 décembre 2026 | Boxing Center x MOTEKA';
 const description =
-  'Gala de boxe Fight and Furious à Fenouillet : 3 jours de boxe au garage MOTEKA du 11 au 13 décembre 2026. Amateurs élites, loisirs, éducative. Billets dès 5 EUR.';
+  `Gala de boxe Fight and Furious à Fenouillet : 3 jours de boxe au garage MOTEKA du 11 au 13 décembre 2026. Amateurs élites, loisirs, éducative.${ouverte ? ' Billets dès 5 EUR.' : ''}`;
 
 const graph = homeGraph();
 graph['@graph'].push({
@@ -67,7 +70,7 @@ const steps = [
         </div>
       </div>
       <div class="cta-row" data-fade>
-        <a class="btn btn-lg" href="/billetterie">Prendre mes billets</a>
+        {ouverte ? <a class="btn btn-lg" href="/billetterie">Prendre mes billets</a> : <a class="btn btn-lg" href="#infos">Infos pratiques</a>}
         <a class="btn btn-ghost btn-lg" href="#rounds">Les 3 rounds</a>
       </div>
     </div>
@@ -156,10 +159,12 @@ const steps = [
                 <h3>{day.title}</h3>
                 <p class="round-date">{day.label} 2026 - portes {day.doors.replace(':', 'h')}, début {day.start.replace(':', 'h')}</p>
                 <p class="round-sum">{day.summary}</p>
-                <div class="round-foot">
-                  <span class="round-price">{formatEuros(day.tariffs[0].price_cents)}</span>
-                  <a class="btn" href={`/billetterie?jour=${day.id}`}>Réserver le round {day.round}</a>
-                </div>
+                {ouverte && (
+                  <div class="round-foot">
+                    <span class="round-price">{formatEuros(day.tariffs[0].price_cents)}</span>
+                    <a class="btn" href={`/billetterie?jour=${day.id}`}>Réserver le round {day.round}</a>
+                  </div>
+                )}
               </div>
             </article>
           );
@@ -168,7 +173,7 @@ const steps = [
     </div>
   </section>
 
-  <Crash />
+  {ouverte && <Crash />}
 
   <section id="garage" class="garage" aria-labelledby="garage-title">
     <div class="wrap garage-grid">
@@ -233,7 +238,7 @@ const steps = [
         <h2 id="infos-title">Venir au gala</h2>
         <div class="card">
           <p><strong>{VENUE.name}</strong><br />{VENUE.street}, {VENUE.postalCode} {VENUE.city}</p>
-          <p class="muted">Billets nominatifs avec QR code, envoyés par e-mail. Un billet par personne et par jour, contrôlé à l'entrée. Six billets maximum par commande.</p>
+          <p class="muted">Billets nominatifs avec QR code, envoyés par e-mail. Un billet par personne et par jour, contrôlé à l'entrée.{ouverte ? ' Six billets maximum par commande.' : ' La billetterie en ligne est fermée : votre billet est dans votre mail de confirmation.'}</p>
           <a class="btn btn-ghost" href={VENUE.mapsUrl} rel="noopener">Itinéraire</a>
         </div>
       </div>
@@ -254,8 +259,19 @@ const steps = [
   <section class="final" aria-labelledby="final-title">
     <div class="wrap">
       <h2 id="final-title" class="final-title" data-split-scroll>Prenez place</h2>
-      <p class="muted">Vendredi 15 EUR - Samedi 10 EUR - Dimanche 5 EUR</p>
-      <a class="btn btn-lg" href="/billetterie">Ouvrir la billetterie</a>
+      {
+        ouverte ? (
+          <>
+            <p class="muted">Vendredi 15 EUR - Samedi 10 EUR - Dimanche 5 EUR</p>
+            <a class="btn btn-lg" href="/billetterie">Ouvrir la billetterie</a>
+          </>
+        ) : (
+          <>
+            <p class="muted">La billetterie est fermée. On se retrouve au garage MOTEKA du 11 au 13 décembre.</p>
+            <a class="btn btn-lg" href="#infos">Venir au gala</a>
+          </>
+        )
+      }
     </div>
   </section>
 

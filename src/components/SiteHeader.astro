@@ -1,4 +1,7 @@
 ---
+import { salesOpen } from '../../lib/env.js';
+
+const ouverte = salesOpen();
 const path = Astro.url.pathname;
 const links = [
   { href: '/#scene', label: 'Le concept' },
@@ -18,7 +21,13 @@ const links = [
     </a>
     <nav class="nav" aria-label="Navigation principale">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      <a class="btn btn-sm" href="/billetterie" aria-current={path.startsWith('/billetterie') ? 'page' : undefined}>Billetterie</a>
+      {
+        ouverte ? (
+          <a class="btn btn-sm" href="/billetterie" aria-current={path.startsWith('/billetterie') ? 'page' : undefined}>Billetterie</a>
+        ) : (
+          <a class="btn btn-sm" href="/billetterie#renvoi" aria-current={path.startsWith('/billetterie') ? 'page' : undefined}>Mes billets</a>
+        )
+      }
     </nav>
   </div>
 </header>

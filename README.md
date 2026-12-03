@@ -22,7 +22,7 @@ Domaine prevu : `gala.boxingcenter.fr`.
 3. Infos legales : `src/data/legal.js` (entite qui encaisse, SIRET, adresse, directeur de publication).
 4. Vercel (navigateur, option Sensitive) : variables de `.env.example`, domaine `gala.boxingcenter.fr`.
 5. PayPal : webhook dedie au gala vers `/api/webhooks/paypal`, evenement `PAYMENT.CAPTURE.COMPLETED`, copier son id dans `PAYPAL_WEBHOOK_ID`.
-6. `GALA_PAYMENT_MODE=live`, `GALA_SALES_OPEN=1`, un paiement reel de 1 EUR par prestataire, rembourse.
+6. `GALA_PAYMENT_MODE=live`, `GALA_BILLETTERIE_OUVERTE=1` (interrupteur dans lib/env.js), un paiement reel de 1 EUR par prestataire, rembourse.
 
 ## Securite (resume)
 

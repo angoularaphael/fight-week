@@ -4,13 +4,17 @@
  * Contenu de l'offre : a ajuster ici uniquement.
  */
 import '../styles/crash.css';
+import { salesOpen } from '../../lib/env.js';
+
+// Billetterie fermee : plus d'appel a l'achat, le bouton renvoie vers les infos du gala.
+const ouverte = salesOpen();
 
 const OFFER = {
   price: 40,
   title: 'Offre Fight and Furious',
   text: 'Disponible uniquement sur ce site',
-  cta: '/billetterie#offre',
-  ctaLabel: "J'en profite",
+  cta: ouverte ? '/billetterie#offre' : '/#infos',
+  ctaLabel: ouverte ? "J'en profite" : 'Infos du gala',
 };
 
 const captions = [

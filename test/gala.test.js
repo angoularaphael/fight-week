@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 process.env.GALA_NO_DOTENV = '1';
-process.env.GALA_SALES_OPEN = '1';
+process.env.GALA_BILLETTERIE_OUVERTE = '1';
 process.env.GALA_PAYMENT_MODE = 'test';
 process.env.POW_BITS = '12';
 process.env.PAYPLUG_TEST_SECRET_KEY = 'sk_test_dummy';
@@ -116,6 +116,17 @@ test('PoW rejouee : refusee a la seconde utilisation', async () => {
 test('checkout sans PoW : refuse, aucune place reservee', async () => {
   const db = createMemoryDb();
   await assert.rejects(createCheckout(db, req(), buyer({ pow: undefined })), (e) => e.status === 403);
+  assert.equal(db.state.orders.size, 0);
+});
+
+test('billetterie fermee : checkout refuse en 410, aucune commande creee', async () => {
+  const db = createMemoryDb();
+  process.env.GALA_BILLETTERIE_OUVERTE = '0';
+  try {
+    await assert.rejects(createCheckout(db, req(), buyer()), (e) => e.status === 410 && e.message === 'La billetterie est fermée.');
+  } finally {
+    process.env.GALA_BILLETTERIE_OUVERTE = '1';
+  }
   assert.equal(db.state.orders.size, 0);
 });
 

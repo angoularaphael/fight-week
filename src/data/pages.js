@@ -1,5 +1,6 @@
 import { DAYS, GARAGE_TRADES } from '../../lib/event.js';
 import { FAQ } from './faq.js';
+import { salesOpen } from '../../lib/env.js';
 
 /** Pages publiques : sitemap + index de recherche. */
 export const PAGES = [
@@ -17,7 +18,7 @@ export function searchIndex() {
       url: `/#round-${d.round}`,
       text: `${d.label} ${d.summary} boxe gala billets`,
     })),
-    ...DAYS.map((d) => ({
+    ...(salesOpen() ? DAYS : []).map((d) => ({
       title: `Billets ${d.label}`,
       url: `/billetterie?jour=${d.id}`,
       text: `${d.title} billetterie tarif ${d.tariffs.map((t) => t.label).join(' ')}`,

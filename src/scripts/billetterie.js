@@ -1,5 +1,6 @@
 import { prepare, take } from './pow-client.js';
 import { saveOrderToken } from './order-store.js';
+import { wireSimpleForm } from './simple-form.js';
 
 const MAX = 6;
 const DAYS = JSON.parse(document.getElementById('gala-days')?.textContent || '[]');
@@ -144,41 +145,7 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-// Liste d'attente et renvoi : meme mecanique, scopes distincts.
-function wireSimpleForm(id, scope, url, okText) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const out = el.querySelector('.form-msg');
-  el.addEventListener('focusin', () => prepare(scope).catch(() => {}), { once: true });
-  el.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = String(new FormData(el).get('email') || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
-      out.textContent = 'Adresse e-mail invalide.';
-      return;
-    }
-    const btn = el.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    out.textContent = 'Envoi...';
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, day: currentDay(), pow: await take(scope) }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Erreur, réessayez.');
-      out.textContent = data.message || okText;
-      el.reset();
-    } catch (err) {
-      out.textContent = err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-}
-
-wireSimpleForm('waitlist-form', 'waitlist', '/api/waitlist', "C'est noté, vous serez prévenu à l'ouverture.");
+wireSimpleForm('waitlist-form', 'waitlist', '/api/waitlist', "C'est noté, vous serez prévenu à l'ouverture.", () => ({ day: currentDay() }));
 wireSimpleForm('resend-form', 'resend', '/api/resend', "Si une commande existe pour cette adresse, les billets viennent d'être renvoyés.");
 
 // Jour pre-selectionne via ?jour=
